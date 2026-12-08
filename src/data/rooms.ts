@@ -41,5 +41,3 @@ export const ROOMS: Room[] = [
     position: [44.4967, 11.3516],
   },
 ]
-
-export const BOLOGNA_CENTER: [number, number] = [44.4975, 11.3465]

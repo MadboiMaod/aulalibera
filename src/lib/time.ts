@@ -11,6 +11,7 @@ export function timeAgo(timestamp: number, now = Date.now()): string {
 
 export function duration(since: number, now = Date.now()): string {
   const minutes = Math.max(0, Math.floor((now - since) / 60_000))
+  if (minutes < 1) return '<1 min'
   if (minutes < 60) return `${minutes} min`
   return `${Math.floor(minutes / 60)} h ${minutes % 60} min`
 }

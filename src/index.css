@@ -219,3 +219,100 @@ button {
 .badge--half { --c: var(--half); }
 .badge--full { --c: var(--full); }
 .badge--unknown { --c: var(--unknown); }
+
+.small {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+/* active check-in chip */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% { opacity: 0.3; }
+}
+
+/* check-in */
+.checkin {
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.checkin__title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.crowd-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.crowd-btn {
+  padding: 14px 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: transparent;
+  font-weight: 600;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.crowd-btn--empty { --c: var(--empty); }
+.crowd-btn--half { --c: var(--half); }
+.crowd-btn--full { --c: var(--full); }
+
+.crowd-btn:hover,
+.crowd-btn[aria-pressed='true'] {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 15%, transparent);
+  color: var(--c);
+}
+
+.btn-ghost {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* OSM has no dark tiles: invert them and rotate hues back */
+@media (prefers-color-scheme: dark) {
+  .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+  }
+}
