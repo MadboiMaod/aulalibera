@@ -27,9 +27,9 @@ export default function App() {
           Aula<span>Libera</span>
         </h1>
         {activeRoom && state.checkIn && (
-          <button className="chip" onClick={() => setSelected(activeRoom)}>
+          <button className="chip" onClick={() => setSelected(activeRoom)} title={activeRoom.name}>
             <span className="chip__dot" />
-            {activeRoom.name} · {duration(state.checkIn.since, now)}
+            In aula · {duration(state.checkIn.since, now)}
           </button>
         )}
       </header>
