@@ -1,21 +1,30 @@
 # AulaLibera
 
-Quanta gente c'è nelle aule studio di Bologna? AulaLibera è una PWA mobile-first che mostra su mappa le aule studio della città e il loro livello di affollamento: **vuota**, **mezza** o **piena**.
+Quanto sono affollate le sale studio di Bologna? AulaLibera raccoglie in un'unica mappa le sale studio del Campus di Bologna, con indirizzi, orari di apertura, avvisi e un livello di affollamento segnalato dagli studenti: **libera**, **moderata** o **affollata**.
+
+![Vista desktop](docs/desktop.png)
 
 <p align="center">
-  <img src="docs/map.png" width="280" alt="Mappa delle aule studio con lo stato di ogni aula" />
+  <img src="docs/mobile-list.png" width="260" alt="Elenco delle sale studio su mobile" />
   &nbsp;&nbsp;
-  <img src="docs/checkin.png" width="280" alt="Scheda dell'aula con il check-in attivo" />
+  <img src="docs/mobile-detail.png" width="260" alt="Scheda di una sala studio su mobile" />
 </p>
 
 ## Funzionalità
 
-- Mappa OpenStreetMap con un pin colorato per ogni aula
-- Scheda aula con stato attuale e ora dell'ultimo aggiornamento
-- Check-in anonimo: quando sei in aula dici com'è e puoi aggiornarlo finché resti
-- Gli stati più vecchi di 3 ore tornano "nessun dato"
-- Dark mode automatica (segue le impostazioni di sistema)
+- Mappa OpenStreetMap con tutte le sale studio del Campus di Bologna
+- Elenco con stato di apertura in tempo reale ("Aperta · chiude alle 22:00") e filtro "Aperte ora"
+- Scheda della sala con orario settimanale, avvisi e link ad Affluences dove disponibile
+- Check-in anonimo durante l'orario di apertura: indichi l'affollamento e puoi aggiornarlo finché resti
+- Le segnalazioni più vecchie di 3 ore non vengono più mostrate
+- Layout a due colonne su desktop, mappa + elenco su mobile, tema chiaro e scuro
 - Installabile come app (PWA), con la mappa disponibile anche offline
+
+## Dati
+
+Elenco, orari e avvisi delle sale sono tratti dalla pagina "Sale studio Campus di Bologna" del sito unibo.it (dicembre 2026) e si trovano in [`src/data/rooms.ts`](src/data/rooms.ts). Le coordinate sono ricavate dagli indirizzi con OpenStreetMap Nominatim.
+
+AulaLibera è un progetto indipendente e non è affiliato all'Università di Bologna né a ER.GO.
 
 ## MVP: tutto client-side
 
@@ -25,6 +34,7 @@ Questa prima versione non ha backend: i check-in sono salvati in `localStorage` 
 
 - React 19 + TypeScript + Vite
 - Leaflet / react-leaflet con tile OpenStreetMap
+- Source Serif 4 e Source Sans 3 (self-hosted via Fontsource)
 - vite-plugin-pwa (manifest + service worker Workbox)
 
 ## Setup
@@ -45,13 +55,13 @@ npm run preview
 
 ```
 src/
-├── components/   RoomMap, RoomSheet, CheckInPanel, StatusBadge
-├── data/         elenco delle aule con coordinate
+├── components/   mappa, elenco, scheda sala, check-in
+├── data/         sale studio con coordinate, orari e avvisi
 ├── hooks/        stato dell'app (localStorage) e orologio
-└── lib/          logica di affollamento, storage, formattazione date
+└── lib/          orari di apertura, affollamento, storage, date
 ```
 
-Per aggiungere un'aula basta una voce in [`src/data/rooms.ts`](src/data/rooms.ts).
+Per aggiungere o aggiornare una sala basta modificare [`src/data/rooms.ts`](src/data/rooms.ts).
 
 ## Licenza
 
