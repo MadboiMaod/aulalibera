@@ -10,9 +10,9 @@ export interface Report {
 export const REPORT_TTL_MS = 3 * 60 * 60 * 1000
 
 export const CROWD_LABEL: Record<CrowdStatus, string> = {
-  empty: 'Vuota',
-  half: 'Mezza',
-  full: 'Piena',
+  empty: 'Libera',
+  half: 'Moderata',
+  full: 'Affollata',
   unknown: 'Nessun dato',
 }
 

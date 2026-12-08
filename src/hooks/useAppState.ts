@@ -5,7 +5,9 @@ import { loadState, saveState, STORAGE_KEY, type AppState } from '../lib/storage
 export function useAppState() {
   const [state, setState] = useState<AppState>(loadState)
 
-  useEffect(() => saveState(state), [state])
+  useEffect(() => {
+    saveState(state)
+  }, [state])
 
   // keep multiple tabs in sync
   useEffect(() => {

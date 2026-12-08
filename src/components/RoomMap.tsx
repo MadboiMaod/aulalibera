@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet'
-import { divIcon, latLngBounds } from 'leaflet'
+import { divIcon, latLngBounds, type LatLngBounds } from 'leaflet'
 import type { Room } from '../data/rooms'
 
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
@@ -10,20 +10,18 @@ function pinIcon(className: string) {
   return divIcon({
     className: `pin ${className}`,
     html: '<span></span>',
-    iconSize: [28, 28],
-    iconAnchor: [14, 14],
+    iconSize: [22, 22],
+    iconAnchor: [11, 11],
   })
 }
 
-/** Centers the selected room in the part of the map not covered by the sheet. */
-function FocusRoom({ room }: { room: Room | null }) {
+/** Centers the selected room, or shows every room when nothing is selected. */
+function FocusRoom({ room, bounds }: { room: Room | null; bounds: LatLngBounds }) {
   const map = useMap()
   useEffect(() => {
-    if (!room) return
-    const zoom = Math.max(map.getZoom(), 16)
-    const point = map.project(room.position, zoom).add([0, map.getSize().y * 0.25])
-    map.flyTo(map.unproject(point, zoom), zoom, { duration: 0.5 })
-  }, [map, room])
+    if (room) map.flyTo(room.position, Math.max(map.getZoom(), 16), { duration: 0.5 })
+    else map.flyToBounds(bounds, { padding: [32, 32], duration: 0.5 })
+  }, [map, room, bounds])
   return null
 }
 
@@ -35,13 +33,12 @@ interface Props {
 }
 
 export function RoomMap({ rooms, selected, pinClass, onSelect }: Props) {
-  const bounds = latLngBounds(rooms.map((r) => r.position))
+  const bounds = useMemo(() => latLngBounds(rooms.map((r) => r.position)), [rooms])
 
   return (
     <MapContainer
       bounds={bounds}
-      boundsOptions={{ padding: [40, 40], paddingTopLeft: [40, 100] }}
-      zoomControl={false}
+      boundsOptions={{ padding: [32, 32] }}
       className="map"
     >
       <TileLayer url={TILES} attribution={ATTRIBUTION} maxZoom={19} />
@@ -54,7 +51,7 @@ export function RoomMap({ rooms, selected, pinClass, onSelect }: Props) {
           eventHandlers={{ click: () => onSelect(room) }}
         />
       ))}
-      <FocusRoom room={selected} />
+      <FocusRoom room={selected} bounds={bounds} />
     </MapContainer>
   )
 }

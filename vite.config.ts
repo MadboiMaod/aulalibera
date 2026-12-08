@@ -13,8 +13,8 @@ export default defineConfig({
         short_name: 'AulaLibera',
         description: 'Quanta gente c’è nelle aule studio di Bologna',
         lang: 'it',
-        theme_color: '#0f1115',
-        background_color: '#0f1115',
+        theme_color: '#1d3557',
+        background_color: '#1d3557',
         display: 'standalone',
         start_url: '/',
         icons: [

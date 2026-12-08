@@ -4,6 +4,8 @@ import { duration } from '../lib/time'
 
 interface Props {
   roomId: string
+  /** Why check-in is not possible right now, if it isn't. */
+  disabledReason?: string
   checkIn: CheckIn | null
   current: Crowd | null
   now: number
@@ -12,14 +14,26 @@ interface Props {
   onCheckOut: () => void
 }
 
-export function CheckInPanel({ roomId, checkIn, current, now, onCheckIn, onReport, onCheckOut }: Props) {
+export function CheckInPanel({ roomId, disabledReason, checkIn, current, now, onCheckIn, onReport, onCheckOut }: Props) {
   const isHere = checkIn?.roomId === roomId
   const elsewhere = checkIn && !isHere
 
+  if (disabledReason && !isHere) {
+    return (
+      <div className="checkin">
+        <h3 className="checkin__title">Check-in non disponibile</h3>
+        <p className="muted small">{disabledReason}</p>
+      </div>
+    )
+  }
+
   return (
     <div className="checkin">
-      <p className="checkin__title">
-        {isHere ? `Sei qui da ${duration(checkIn.since, now)} · com'è adesso?` : "Sei qui? Dicci com'è"}
+      <h3 className="checkin__title">{isHere ? 'Aggiorna la segnalazione' : 'Sei in questa aula?'}</h3>
+      <p className="muted small">
+        {isHere
+          ? `Check-in effettuato ${duration(checkIn.since, now)} fa. Com'è la situazione adesso?`
+          : "Indica quanto è affollata per effettuare il check-in."}
       </p>
 
       <div className="crowd-picker" role="group" aria-label="Affollamento">
@@ -38,8 +52,8 @@ export function CheckInPanel({ roomId, checkIn, current, now, onCheckIn, onRepor
       {elsewhere && <p className="muted small">Il check-in verrà spostato in quest'aula.</p>}
 
       {isHere && (
-        <button className="btn-ghost" onClick={onCheckOut}>
-          Esci dall'aula
+        <button className="btn-secondary" onClick={onCheckOut}>
+          Termina check-in
         </button>
       )}
     </div>
