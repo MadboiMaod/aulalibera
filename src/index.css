@@ -1,0 +1,126 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #111418;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --accent: #16a34a;
+  --empty: #22c55e;
+  --half: #f59e0b;
+  --full: #ef4444;
+  --unknown: #9ca3af;
+  --radius: 16px;
+  --shadow: 0 8px 30px rgb(0 0 0 / 0.12);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1115;
+    --surface: #181b21;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --border: #2a2f37;
+    --accent: #4ade80;
+    --unknown: #6b7280;
+    --shadow: 0 8px 30px rgb(0 0 0 / 0.5);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.app {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}
+
+/* top bar */
+.topbar {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 16px;
+  right: 16px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+}
+
+.topbar h1 span {
+  color: var(--accent);
+}
+
+/* pins */
+.pin {
+  display: grid;
+  place-items: center;
+}
+
+.pin span {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--pin);
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--pin) 30%, transparent);
+  transition: transform 0.15s;
+}
+
+.pin:hover span,
+.pin--selected span {
+  transform: scale(1.25);
+}
+
+.pin--empty { --pin: var(--empty); }
+.pin--half { --pin: var(--half); }
+.pin--full { --pin: var(--full); }
+.pin--unknown { --pin: var(--unknown); }
+
+.leaflet-container {
+  font-family: inherit;
+}
+
+.leaflet-control-attribution {
+  font-size: 10px;
+}
