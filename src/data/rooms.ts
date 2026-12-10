@@ -207,3 +207,8 @@ export const ROOMS: Room[] = [
 ]
 
 export const AFFLUENCES_URL = 'https://affluences.com/sites?categories=1'
+export const SPEIS_URL = 'https://www.unibo.it/speis'
+export const SOURCE_URL =
+  'https://www.unibo.it/it/studiare/vivere-luniversita-e-la-citta/biblioteche-risorse-digitali-e-sale-studio/sale-studio-a-bologna'
+/** When hours and notices were last checked against SOURCE_URL. */
+export const DATA_UPDATED = '10 dicembre 2026'

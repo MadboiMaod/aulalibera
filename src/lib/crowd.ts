@@ -7,7 +7,8 @@ export interface Report {
 }
 
 /** A report older than this is no longer trusted. */
-export const REPORT_TTL_MS = 3 * 60 * 60 * 1000
+export const REPORT_TTL_HOURS = 3
+export const REPORT_TTL_MS = REPORT_TTL_HOURS * 60 * 60 * 1000
 
 export const CROWD_LABEL: Record<CrowdStatus, string> = {
   empty: 'Libera',

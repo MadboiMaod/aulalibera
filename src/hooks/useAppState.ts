@@ -25,6 +25,7 @@ export function useAppState() {
   const checkIn = useCallback((roomId: string, crowd: Crowd) => {
     const at = Date.now()
     setState((s) => ({
+      ...s,
       reports: { ...s.reports, [roomId]: { crowd, at } },
       checkIn: { roomId, since: at },
     }))
@@ -34,5 +35,14 @@ export function useAppState() {
     setState((s) => ({ ...s, checkIn: null }))
   }, [])
 
-  return { state, report, checkIn, checkOut }
+  const toggleFavorite = useCallback((roomId: string) => {
+    setState((s) => ({
+      ...s,
+      favorites: s.favorites.includes(roomId)
+        ? s.favorites.filter((id) => id !== roomId)
+        : [...s.favorites, roomId],
+    }))
+  }, [])
+
+  return { state, report, checkIn, checkOut, toggleFavorite }
 }

@@ -10,13 +10,23 @@ Quanto sono affollate le sale studio di Bologna? AulaLibera raccoglie in un'unic
   <img src="docs/mobile-detail.png" width="260" alt="Scheda di una sala studio su mobile" />
 </p>
 
+## Perché
+
+Per trovare un posto dove studiare oggi bisogna incrociare la pagina delle sale studio di unibo.it, che non ha mappa né filtri, con Affluences, che mostra i posti liberi solo in poche sale. AulaLibera mette tutto in un'unica app: le 21 sale del Campus di Bologna, aperte o chiuse in questo momento, quanto sono piene e quanto sono lontane.
+
 ## Funzionalità
 
-- Mappa OpenStreetMap con tutte le sale studio del Campus di Bologna
-- Elenco con stato di apertura in tempo reale ("Aperta · chiude alle 22:00") e filtro "Aperte ora"
-- Scheda della sala con orario settimanale, avvisi e link ad Affluences dove disponibile
-- Check-in anonimo durante l'orario di apertura: indichi l'affollamento e puoi aggiornarlo finché resti
+- Mappa OpenStreetMap con tutte le sale. Il colore del pin indica l'affollamento, i pin delle sale chiuse sono sbiaditi
+- Ricerca per nome o via e filtri **Aperte ora**, **Fino a tardi** (aperte oggi dopo le 21) e **Preferite**
+- **Vicino a me**: distanza e minuti a piedi per ogni sala, ordinamento per distanza. La posizione resta sul dispositivo
+- Ordinamento per nome, distanza o "più libere prima"
+- Stato di apertura calcolato sull'ora di Bologna, con avviso "chiude tra 20 min"
+- Scheda della sala con orario settimanale (oggi evidenziato), avvisi, indicazioni a piedi e link ad Affluences dove disponibile
+- Link condivisibile per ogni sala (`#/sala/<id>`), con il tasto indietro del browser che funziona
+- Check-in anonimo durante l'orario di apertura: indichi l'affollamento e puoi aggiornarlo finché resti. Il check-in si chiude da solo quando la sala chiude
 - Le segnalazioni più vecchie di 3 ore non vengono più mostrate
+- Sale preferite salvate sul dispositivo
+- Accessibile: navigazione da tastiera, pin della mappa con etichette leggibili dagli screen reader, link per saltare la mappa
 - Layout a due colonne su desktop, mappa + elenco su mobile, tema chiaro e scuro
 - Installabile come app (PWA), con la mappa disponibile anche offline
 
@@ -26,9 +36,9 @@ Elenco, orari e avvisi delle sale sono tratti dalla pagina "Sale studio Campus d
 
 AulaLibera è un progetto indipendente e non è affiliato all'Università di Bologna né a ER.GO.
 
-## MVP: tutto client-side
+## Backend
 
-Questa prima versione non ha backend: i check-in sono salvati in `localStorage` e restano sul dispositivo. Il passo successivo è condividere le segnalazioni tra utenti per avere un vero stato crowdsourced.
+L'app è completa lato client ma non ha ancora un server: check-in, segnalazioni e preferiti sono salvati in `localStorage` e restano sul dispositivo. Il prossimo passo è un backend che condivida le segnalazioni tra tutti gli utenti, così da avere un vero stato crowdsourced.
 
 ## Stack
 
@@ -36,12 +46,19 @@ Questa prima versione non ha backend: i check-in sono salvati in `localStorage` 
 - Leaflet / react-leaflet con tile OpenStreetMap
 - Source Serif 4 e Source Sans 3 (self-hosted via Fontsource)
 - vite-plugin-pwa (manifest + service worker Workbox)
+- Vitest per i test
 
 ## Setup
 
 ```bash
 npm install
 npm run dev
+```
+
+Test:
+
+```bash
+npm test
 ```
 
 Build di produzione:
@@ -57,8 +74,8 @@ npm run preview
 src/
 ├── components/   mappa, elenco, scheda sala, check-in
 ├── data/         sale studio con coordinate, orari e avvisi
-├── hooks/        stato dell'app (localStorage) e orologio
-└── lib/          orari di apertura, affollamento, storage, date
+├── hooks/        stato dell'app, posizione, URL della sala, orologio
+└── lib/          orari di apertura, affollamento, distanze, storage, date (con test)
 ```
 
 Per aggiungere o aggiornare una sala basta modificare [`src/data/rooms.ts`](src/data/rooms.ts).
