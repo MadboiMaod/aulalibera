@@ -13,6 +13,12 @@
   --half: #b26a00;
   --full: #c62828;
   --unknown: #8a939e;
+  /* status colors for text: darker so they reach WCAG AA (4.5:1) on every background */
+  --empty-text: #256b29;
+  --half-text: #8f5400;
+  --full-text: #c62828;
+  --unknown-text: #5b6470;
+  --on-status: #ffffff;
   --serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
   --sans: 'Source Sans 3 Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-family: var(--sans);
@@ -36,6 +42,11 @@
     --half: #e0a040;
     --full: #e06060;
     --unknown: #6f7883;
+    --empty-text: #6cc070;
+    --half-text: #e0a040;
+    --full-text: #ef7a7a;
+    --unknown-text: #9aa3ae;
+    --on-status: #12161c;
   }
 }
 
@@ -279,7 +290,7 @@ h3 {
   border-radius: 4px;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--c);
+  color: var(--ct);
   background: color-mix(in srgb, var(--c) 8%, transparent);
 }
 
@@ -293,20 +304,20 @@ h3 {
   background: var(--c);
 }
 
-.badge--empty, .dot--empty { --c: var(--empty); }
-.badge--half, .dot--half { --c: var(--half); }
-.badge--full, .dot--full { --c: var(--full); }
-.badge--unknown, .dot--unknown { --c: var(--unknown); }
+.badge--empty, .dot--empty { --c: var(--empty); --ct: var(--empty-text); }
+.badge--half, .dot--half { --c: var(--half); --ct: var(--half-text); }
+.badge--full, .dot--full { --c: var(--full); --ct: var(--full-text); }
+.badge--unknown, .dot--unknown { --c: var(--unknown); --ct: var(--unknown-text); }
 
 .open {
   font-size: 0.8rem;
   font-weight: 600;
 }
 
-.open--open { color: var(--empty); }
-.open--closing { color: var(--half); }
+.open--open { color: var(--empty-text); }
+.open--closing { color: var(--half-text); }
 .open--closed, .open--unknown { color: var(--muted); }
-.open--unavailable { color: var(--full); }
+.open--unavailable { color: var(--full-text); }
 
 /* ---------- detail ---------- */
 
@@ -467,9 +478,9 @@ h3 {
   font-size: 0.9rem;
 }
 
-.crowd-btn--empty { --c: var(--empty); }
-.crowd-btn--half { --c: var(--half); }
-.crowd-btn--full { --c: var(--full); }
+.crowd-btn--empty { --c: var(--empty-text); }
+.crowd-btn--half { --c: var(--half-text); }
+.crowd-btn--full { --c: var(--full-text); }
 
 .crowd-btn:hover {
   border-color: var(--c);
@@ -478,7 +489,7 @@ h3 {
 .crowd-btn[aria-pressed='true'] {
   border-color: var(--c);
   background: var(--c);
-  color: #fff;
+  color: var(--on-status);
 }
 
 .btn-secondary {
@@ -809,7 +820,7 @@ h3 {
 }
 
 .checkin__error {
-  color: var(--half);
+  color: var(--half-text);
 }
 
 .legend .sync {
@@ -834,4 +845,8 @@ h3 {
 
 .sync--offline::before {
   background: var(--half);
+}
+
+.hours__note {
+  margin-top: 6px;
 }

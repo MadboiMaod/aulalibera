@@ -11,8 +11,9 @@ function pinIcon(className: string) {
   return divIcon({
     className: `pin ${className}`,
     html: '<span></span>',
-    iconSize: [22, 22],
-    iconAnchor: [11, 11],
+    // the dot stays small, but the tap target meets the 24px minimum
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
   })
 }
 
