@@ -1,4 +1,4 @@
-import type { Day, Room } from '../data/rooms'
+import type { Day, Room } from '../data/rooms.js'
 
 const DAY_SHORT = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab']
 /** Week order for display: Monday first. */

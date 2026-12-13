@@ -3,7 +3,10 @@ export type CrowdStatus = Crowd | 'unknown'
 
 export interface Report {
   crowd: Crowd
+  /** Time of the newest report. */
   at: number
+  /** How many people reported, when the value comes from the shared aggregate. */
+  count?: number
 }
 
 /** A report older than this is no longer trusted. */
