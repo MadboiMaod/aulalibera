@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { Crowd } from '../lib/crowd'
+import type { Crowd, Report } from '../lib/crowd'
 import { loadState, saveState, STORAGE_KEY, type AppState } from '../lib/storage'
 
 export function useAppState() {
@@ -31,6 +31,16 @@ export function useAppState() {
     }))
   }, [])
 
+  /** Puts back a room's previous own report, after the server refused the new one. */
+  const restoreReport = useCallback((roomId: string, previous: Report | undefined) => {
+    setState((s) => {
+      const reports = { ...s.reports }
+      if (previous) reports[roomId] = previous
+      else delete reports[roomId]
+      return { ...s, reports }
+    })
+  }, [])
+
   const checkOut = useCallback(() => {
     setState((s) => ({ ...s, checkIn: null }))
   }, [])
@@ -44,5 +54,5 @@ export function useAppState() {
     }))
   }, [])
 
-  return { state, report, checkIn, checkOut, toggleFavorite }
+  return { state, report, restoreReport, checkIn, checkOut, toggleFavorite }
 }

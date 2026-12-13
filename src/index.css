@@ -794,3 +794,44 @@ h3 {
     transition: none !important;
   }
 }
+
+/* ---------- shared reports ---------- */
+
+.facts__note {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.checkin__error:empty {
+  display: none;
+}
+
+.checkin__error {
+  color: var(--half);
+}
+
+.legend .sync {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.sync::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--unknown);
+}
+
+.sync--live::before {
+  background: var(--empty);
+}
+
+.sync--offline::before {
+  background: var(--half);
+}

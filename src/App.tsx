@@ -12,7 +12,8 @@ import { useAppState } from './hooks/useAppState'
 import { useGeolocation } from './hooks/useGeolocation'
 import { useNow } from './hooks/useNow'
 import { useRoomRoute } from './hooks/useRoomRoute'
-import { CROWD_LABEL, statusOf } from './lib/crowd'
+import { displayedReport, useSharedReports } from './hooks/useSharedReports'
+import { CROWD_LABEL, statusOf, type Crowd, type Report } from './lib/crowd'
 import { openLabel, openState } from './lib/hours'
 import { DEFAULT_LIST_OPTIONS, type ListOptions } from './lib/listOptions'
 
@@ -26,7 +27,8 @@ function checkInBlock(room: Room, date: Date): string | undefined {
 }
 
 export default function App() {
-  const { state, report, checkIn, checkOut, toggleFavorite } = useAppState()
+  const { state, report, restoreReport, checkIn, checkOut, toggleFavorite } = useAppState()
+  const shared = useSharedReports()
   const now = useNow()
   const geo = useGeolocation()
   const [selectedId, select] = useRoomRoute()
@@ -37,9 +39,11 @@ export default function App() {
   const selected = ROOMS.find((r) => r.id === selectedId) ?? null
   const activeRoom = ROOMS.find((r) => r.id === state.checkIn?.roomId)
 
+  const { clearError } = shared
   useEffect(() => {
     panelRef.current?.scrollTo({ top: 0 })
-  }, [selectedId])
+    clearError()
+  }, [selectedId, clearError])
 
   // a check-in ends by itself when its room closes, so stale check-ins never linger
   useEffect(() => {
@@ -52,15 +56,35 @@ export default function App() {
     if (kind === 'closed' || kind === 'unavailable' || tooOld) checkOut()
   }, [activeRoom, state.checkIn, now, checkOut])
 
+  const reports: Record<string, Report> = {}
+  for (const room of ROOMS) {
+    const r = displayedReport(shared.reports[room.id], state.reports[room.id])
+    if (r) reports[room.id] = r
+  }
+
+  /**
+   * Saves the report on the device, then shares it. If the server refuses it (as opposed to
+   * being unreachable) the own report is rolled back, so the screen agrees with everyone else's.
+   */
+  const share = async (roomId: string, crowd: Crowd, saveLocally: () => void) => {
+    const previous = state.reports[roomId]
+    saveLocally()
+    const result = await shared.submit(roomId, crowd)
+    if (!result.ok && result.error !== 'network') restoreReport(roomId, previous)
+  }
+
+  const handleCheckIn = (roomId: string, crowd: Crowd) => share(roomId, crowd, () => checkIn(roomId, crowd))
+  const handleReport = (roomId: string, crowd: Crowd) => share(roomId, crowd, () => report(roomId, crowd))
+
   const pinClass = (room: Room) => {
-    const classes = [`pin--${statusOf(state.reports[room.id], now)}`]
+    const classes = [`pin--${statusOf(reports[room.id], now)}`]
     if (openState(room, new Date(now)).kind !== 'open') classes.push('pin--closed')
     if (room.id === selected?.id) classes.push('pin--selected')
     return classes.join(' ')
   }
 
   const pinLabel = (room: Room) =>
-    `${room.name}: ${openLabel(openState(room, new Date(now)))}, ${CROWD_LABEL[statusOf(state.reports[room.id], now)].toLowerCase()}`
+    `${room.name}: ${openLabel(openState(room, new Date(now)))}, ${CROWD_LABEL[statusOf(reports[room.id], now)].toLowerCase()}`
 
   const selectRoom = (room: Room) => select(room.id)
 
@@ -97,7 +121,7 @@ export default function App() {
             <RoomDetail
               key={selected.id}
               room={selected}
-              report={state.reports[selected.id]}
+              report={reports[selected.id]}
               now={now}
               position={geo.position}
               favorite={state.favorites.includes(selected.id)}
@@ -110,15 +134,16 @@ export default function App() {
                 checkIn={state.checkIn}
                 current={state.reports[selected.id]?.crowd ?? null}
                 now={now}
-                onCheckIn={(crowd) => checkIn(selected.id, crowd)}
-                onReport={(crowd) => report(selected.id, crowd)}
+                error={shared.sendError?.roomId === selected.id ? shared.sendError.message : undefined}
+                onCheckIn={(crowd) => handleCheckIn(selected.id, crowd)}
+                onReport={(crowd) => handleReport(selected.id, crowd)}
                 onCheckOut={checkOut}
               />
             </RoomDetail>
           ) : (
             <RoomList
               rooms={ROOMS}
-              reports={state.reports}
+              reports={reports}
               favorites={state.favorites}
               now={now}
               position={geo.position}
@@ -135,7 +160,7 @@ export default function App() {
             />
           )}
 
-          <Legend />
+          <Legend sync={shared.status} syncedAt={shared.syncedAt} now={now} />
         </aside>
       </main>
 

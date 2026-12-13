@@ -1,8 +1,22 @@
+import type { SyncStatus } from '../hooks/useSharedReports'
 import { CROWD_LABEL, REPORT_TTL_HOURS, type CrowdStatus } from '../lib/crowd'
+import { timeAgo } from '../lib/time'
 
 const ITEMS: CrowdStatus[] = ['empty', 'half', 'full', 'unknown']
 
-export function Legend() {
+interface Props {
+  sync: SyncStatus
+  syncedAt: number | null
+  now: number
+}
+
+function syncLabel({ sync, syncedAt, now }: Props) {
+  if (sync === 'live' && syncedAt) return `Segnalazioni condivise · aggiornate ${timeAgo(syncedAt, now)}`
+  if (sync === 'offline') return 'Server non raggiungibile: vedi solo le tue segnalazioni'
+  return 'Connessione in corso…'
+}
+
+export function Legend(props: Props) {
   return (
     <footer className="legend">
       <ul>
@@ -13,9 +27,13 @@ export function Legend() {
           </li>
         ))}
       </ul>
+      <p className={`sync sync--${props.sync}`} role="status">
+        {syncLabel(props)}
+      </p>
       <p>
-        L'affollamento è segnalato dagli studenti e vale {REPORT_TTL_HOURS} ore. AulaLibera è un progetto indipendente,
-        non affiliato all'Ateneo: verifica sempre le fonti ufficiali.
+        L'affollamento è segnalato dagli studenti, in forma anonima, e vale {REPORT_TTL_HOURS} ore: le segnalazioni
+        più recenti pesano di più. AulaLibera è un progetto indipendente, non affiliato all'Ateneo: verifica sempre
+        le fonti ufficiali.
       </p>
     </footer>
   )

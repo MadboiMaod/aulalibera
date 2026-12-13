@@ -43,14 +43,17 @@ export function AboutDialog({ open, onClose }: Props) {
 
         <h3>Affollamento</h3>
         <p>
-          Quando sei in una sala, fai check-in e indica se è libera, moderata o affollata. Ogni segnalazione vale{' '}
-          {REPORT_TTL_HOURS} ore, poi scade. Il check-in si chiude da solo quando la sala chiude.
+          Quando sei in una sala, fai check-in e indica se è libera, moderata o affollata. La tua segnalazione si
+          somma a quelle degli altri studenti: di ogni dispositivo conta solo l'ultima, quelle recenti pesano di più e
+          dopo {REPORT_TTL_HOURS} ore scadono. Il check-in si chiude da solo quando la sala chiude.
         </p>
 
         <h3>Privacy</h3>
         <p>
-          Niente account e niente tracciamento. Check-in e preferiti restano su questo dispositivo. La posizione si usa
-          solo se la chiedi tu, per ordinare le sale per distanza, e non viene salvata né inviata.
+          Niente account e niente tracciamento. Al server arrivano solo sala, affollamento e un codice casuale del
+          dispositivo, salvato solo come impronta irreversibile (hash) per contare un voto a testa. Check-in e preferiti restano su
+          questo dispositivo. La posizione si usa solo se la chiedi tu, per ordinare le sale per distanza, e non viene
+          salvata né inviata.
         </p>
 
         <h3>Fonti</h3>

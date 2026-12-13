@@ -89,7 +89,14 @@ export function RoomDetail({ room, report, now, position, favorite, onToggleFavo
         </div>
         <div>
           <dt>Ultima segnalazione</dt>
-          <dd>{report ? timeAgo(report.at, now) : '—'}</dd>
+          <dd>
+            {report ? timeAgo(report.at, now) : '—'}
+            {report?.count !== undefined && (
+              <span className="facts__note">
+                {report.count === 1 ? '1 segnalazione' : `${report.count} segnalazioni`}
+              </span>
+            )}
+          </dd>
         </div>
       </dl>
 

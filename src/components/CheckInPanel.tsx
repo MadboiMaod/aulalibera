@@ -8,13 +8,25 @@ interface Props {
   disabledReason?: string
   checkIn: CheckIn | null
   current: Crowd | null
+  /** Why the last report could not be shared. */
+  error?: string
   now: number
   onCheckIn: (crowd: Crowd) => void
   onReport: (crowd: Crowd) => void
   onCheckOut: () => void
 }
 
-export function CheckInPanel({ roomId, disabledReason, checkIn, current, now, onCheckIn, onReport, onCheckOut }: Props) {
+export function CheckInPanel({
+  roomId,
+  disabledReason,
+  checkIn,
+  current,
+  error,
+  now,
+  onCheckIn,
+  onReport,
+  onCheckOut,
+}: Props) {
   const isHere = checkIn?.roomId === roomId
   const elsewhere = checkIn && !isHere
 
@@ -48,6 +60,10 @@ export function CheckInPanel({ roomId, disabledReason, checkIn, current, now, on
           </button>
         ))}
       </div>
+
+      <p className="small checkin__error" role="status">
+        {error}
+      </p>
 
       {elsewhere && <p className="muted small">Il check-in verrà spostato in quest'aula.</p>}
 
