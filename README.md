@@ -36,9 +36,27 @@ Elenco, orari e avvisi delle sale sono tratti dalla pagina "Sale studio Campus d
 
 AulaLibera è un progetto indipendente e non è affiliato all'Università di Bologna né a ER.GO.
 
-## Backend
+## Segnalazioni condivise
 
-L'app è completa lato client ma non ha ancora un server: check-in, segnalazioni e preferiti sono salvati in `localStorage` e restano sul dispositivo. Il prossimo passo è un backend che condivida le segnalazioni tra tutti gli utenti, così da avere un vero stato crowdsourced.
+Le segnalazioni di affollamento sono condivise tra tutti gli utenti tramite una piccola API (`/api/reports`) che gira come Vercel Function e salva i dati su Redis (Upstash).
+
+**Come si calcola lo stato di una sala.** Valgono le segnalazioni delle ultime 3 ore. Di ogni dispositivo conta solo l'ultima, così nessuno può sommare voti toccando più volte. Le segnalazioni sono mediate con un peso che si dimezza ogni 45 minuti: se una sala si riempie, lo stato la segue in fretta. La scheda mostra quante persone hanno segnalato, così si capisce quanto è affidabile il dato.
+
+**Abusi e privacy.**
+- Nessun account. Ogni dispositivo ha un id casuale e il server salva solo un suo hash con salt; gli indirizzi IP non vengono mai salvati, solo usati (sotto hash) per il limite di richieste.
+- Si può segnalare solo una sala esistente e aperta in quel momento, secondo l'orario di Bologna.
+- Limiti: una segnalazione ogni 20 secondi per sala e dispositivo, 30 all'ora per rete.
+- La lettura passa dalla cache della CDN (30 secondi), così il carico su Redis non cresce con il numero di utenti.
+
+Se il server non è raggiungibile l'app continua a funzionare con le segnalazioni del dispositivo e lo dice in fondo all'elenco.
+
+## Deploy
+
+1. Importa il repository su Vercel: il preset Vite viene riconosciuto da solo e `api/` diventa una Function.
+2. Aggiungi Upstash Redis dal Marketplace di Vercel (piano gratuito): le variabili `KV_REST_API_URL` e `KV_REST_API_TOKEN` vengono impostate in automatico.
+3. Imposta `REPORTS_SALT` con una stringa casuale lunga, ad esempio l'output di `openssl rand -hex 32`.
+
+In sviluppo non serve nulla: `npm run dev` monta la stessa API con uno store in memoria.
 
 ## Stack
 
@@ -46,6 +64,7 @@ L'app è completa lato client ma non ha ancora un server: check-in, segnalazioni
 - Leaflet / react-leaflet con tile OpenStreetMap
 - Source Serif 4 e Source Sans 3 (self-hosted via Fontsource)
 - vite-plugin-pwa (manifest + service worker Workbox)
+- Vercel Functions + Upstash Redis per le segnalazioni condivise
 - Vitest per i test
 
 ## Setup
@@ -71,11 +90,13 @@ npm run preview
 ## Struttura
 
 ```
+api/              entry point della Vercel Function
+server/           API delle segnalazioni, store Redis e in memoria (con test)
 src/
 ├── components/   mappa, elenco, scheda sala, check-in
 ├── data/         sale studio con coordinate, orari e avvisi
-├── hooks/        stato dell'app, posizione, URL della sala, orologio
-└── lib/          orari di apertura, affollamento, distanze, storage, date (con test)
+├── hooks/        stato dell'app, segnalazioni condivise, posizione, URL della sala, orologio
+└── lib/          orari, aggregazione delle segnalazioni, distanze, storage, date (con test)
 ```
 
 Per aggiungere o aggiornare una sala basta modificare [`src/data/rooms.ts`](src/data/rooms.ts).
