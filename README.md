@@ -19,14 +19,14 @@ Per trovare un posto dove studiare oggi bisogna incrociare la pagina delle sale 
 - Mappa OpenStreetMap con tutte le sale. Il colore del pin indica l'affollamento, i pin delle sale chiuse sono sbiaditi
 - Ricerca per nome o via e filtri **Aperte ora**, **Fino a tardi** (aperte oggi dopo le 21) e **Preferite**
 - **Vicino a me**: distanza e minuti a piedi per ogni sala, ordinamento per distanza. La posizione resta sul dispositivo
-- Ordinamento per nome, distanza o "più libere prima"
+- Ordinamento **consigliato** di default: prima le sale aperte e più libere, poi quelle che riaprono prima. In alternativa per nome, distanza o "più libere prima"
 - Stato di apertura calcolato sull'ora di Bologna, con avviso "chiude tra 20 min"
 - Scheda della sala con orario settimanale (oggi evidenziato), avvisi, indicazioni a piedi e link ad Affluences dove disponibile
 - Link condivisibile per ogni sala (`#/sala/<id>`), con il tasto indietro del browser che funziona
 - Check-in anonimo durante l'orario di apertura: indichi l'affollamento e puoi aggiornarlo finché resti. Il check-in si chiude da solo quando la sala chiude
 - Le segnalazioni più vecchie di 3 ore non vengono più mostrate
 - Sale preferite salvate sul dispositivo
-- Accessibile: navigazione da tastiera, pin della mappa con etichette leggibili dagli screen reader, link per saltare la mappa
+- Accessibile: navigazione da tastiera, pin della mappa con etichette leggibili dagli screen reader, link per saltare la mappa, contrasti WCAG AA in tema chiaro e scuro
 - Layout a due colonne su desktop, mappa + elenco su mobile, tema chiaro e scuro
 - Installabile come app (PWA), con la mappa disponibile anche offline
 
@@ -57,6 +57,10 @@ Se il server non è raggiungibile l'app continua a funzionare con le segnalazion
 3. Imposta `REPORTS_SALT` con una stringa casuale lunga, ad esempio l'output di `openssl rand -hex 32`.
 
 In sviluppo non serve nulla: `npm run dev` monta la stessa API con uno store in memoria.
+
+## Qualità
+
+Lighthouse su mobile (4G simulato), build di produzione: Accessibilità 100, SEO 100, Best Practices 96, Performance 82–86. Il limite di performance è la mappa: i tile di OpenStreetMap arrivano dopo l'avvio di Leaflet.
 
 ## Stack
 
