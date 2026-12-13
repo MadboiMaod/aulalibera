@@ -2,6 +2,8 @@
 
 Quanto sono affollate le sale studio di Bologna? AulaLibera raccoglie in un'unica mappa le sale studio del Campus di Bologna, con indirizzi, orari di apertura, avvisi e un livello di affollamento segnalato dagli studenti: **libera**, **moderata** o **affollata**.
 
+> **Stato del progetto.** L'app funziona tutta nel browser: mappa, orari, filtri, check-in e preferiti, con i dati salvati sul dispositivo. La condivisione delle segnalazioni tra studenti è progettata e implementata con i suoi test, ma è **un prototipo non ancora online**: è spenta di default e si prova solo in locale. Vedi [Segnalazioni condivise (prototipo)](#segnalazioni-condivise-prototipo).
+
 ![Vista desktop](docs/desktop.png)
 
 <p align="center">
@@ -23,7 +25,7 @@ Per trovare un posto dove studiare oggi bisogna incrociare la pagina delle sale 
 - Stato di apertura calcolato sull'ora di Bologna, con avviso "chiude tra 20 min"
 - Scheda della sala con orario settimanale (oggi evidenziato), avvisi, indicazioni a piedi e link ad Affluences dove disponibile
 - Link condivisibile per ogni sala (`#/sala/<id>`), con il tasto indietro del browser che funziona
-- Check-in anonimo durante l'orario di apertura: indichi l'affollamento e puoi aggiornarlo finché resti. Il check-in si chiude da solo quando la sala chiude
+- Check-in anonimo durante l'orario di apertura: indichi l'affollamento e puoi aggiornarlo finché resti. Il check-in si chiude da solo quando la sala chiude. Oggi la segnalazione resta sul dispositivo
 - Le segnalazioni più vecchie di 3 ore non vengono più mostrate
 - Sale preferite salvate sul dispositivo
 - Accessibile: navigazione da tastiera, pin della mappa con etichette leggibili dagli screen reader, link per saltare la mappa, contrasti WCAG AA in tema chiaro e scuro
@@ -36,27 +38,31 @@ Elenco, orari e avvisi delle sale sono tratti dalla pagina "Sale studio Campus d
 
 AulaLibera è un progetto indipendente e non è affiliato all'Università di Bologna né a ER.GO.
 
-## Segnalazioni condivise
+## Segnalazioni condivise (prototipo)
 
-Le segnalazioni di affollamento sono condivise tra tutti gli utenti tramite una piccola API (`/api/reports`) che gira come Vercel Function e salva i dati su Redis (Upstash).
+Perché l'affollamento sia utile deve essere condiviso: la segnalazione di uno studente deve arrivare a tutti gli altri. Il codice per farlo c'è già, ma **non è attivo**: senza la variabile `VITE_SHARED_REPORTS=true` l'app non fa nessuna chiamata al server e ogni segnalazione resta sul dispositivo. In fondo all'elenco l'app dice in quale modalità sta funzionando.
 
-**Come si calcola lo stato di una sala.** Valgono le segnalazioni delle ultime 3 ore. Di ogni dispositivo conta solo l'ultima, così nessuno può sommare voti toccando più volte. Le segnalazioni sono mediate con un peso che si dimezza ogni 45 minuti: se una sala si riempie, lo stato la segue in fretta. La scheda mostra quante persone hanno segnalato, così si capisce quanto è affidabile il dato.
+**Come è pensato.** Una piccola API (`/api/reports`) da pubblicare come Vercel Function, con i dati su Redis (Upstash).
 
-**Abusi e privacy.**
-- Nessun account. Ogni dispositivo ha un id casuale e il server salva solo un suo hash con salt; gli indirizzi IP non vengono mai salvati, solo usati (sotto hash) per il limite di richieste.
-- Si può segnalare solo una sala esistente e aperta in quel momento, secondo l'orario di Bologna.
-- Limiti: una segnalazione ogni 20 secondi per sala e dispositivo, 30 all'ora per rete.
-- La lettura passa dalla cache della CDN (30 secondi), così il carico su Redis non cresce con il numero di utenti.
+- **Stato di una sala.** Valgono le segnalazioni delle ultime 3 ore. Di ogni dispositivo conta solo l'ultima, così nessuno può sommare voti toccando più volte. Le segnalazioni sono mediate con un peso che si dimezza ogni 45 minuti: se una sala si riempie, lo stato la segue in fretta. La scheda mostra quante persone hanno segnalato.
+- **Privacy.** Nessun account. Ogni dispositivo ha un id casuale e il server ne salva solo un hash con salt; gli indirizzi IP non vengono salvati, solo usati (sotto hash) per il limite di richieste.
+- **Abusi.** Si può segnalare solo una sala esistente e aperta in quel momento, secondo l'orario di Bologna. Al massimo una segnalazione ogni 20 secondi per sala e dispositivo e 300 all'ora per rete.
+- **Carico.** La lettura passa dalla cache della CDN (30 secondi), così le richieste a Redis non crescono con il numero di utenti.
+- **Rete assente.** Se il server non risponde l'app continua con le segnalazioni del dispositivo e lo dice in fondo all'elenco.
 
-Se il server non è raggiungibile l'app continua a funzionare con le segnalazioni del dispositivo e lo dice in fondo all'elenco.
+**Provarlo in locale.** Il server di sviluppo monta la stessa API con uno store in memoria, quindi non serve nessun account:
 
-## Deploy
+```bash
+VITE_SHARED_REPORTS=true npm run dev
+```
 
-1. Importa il repository su Vercel: il preset Vite viene riconosciuto da solo e `api/` diventa una Function.
-2. Aggiungi Upstash Redis dal Marketplace di Vercel (piano gratuito): le variabili `KV_REST_API_URL` e `KV_REST_API_TOKEN` vengono impostate in automatico.
-3. Imposta `REPORTS_SALT` con una stringa casuale lunga, ad esempio l'output di `openssl rand -hex 32`.
+La logica del server e l'aggregazione sono coperte dai test (`server/reports.test.ts`, `src/lib/aggregate.test.ts`).
 
-In sviluppo non serve nulla: `npm run dev` monta la stessa API con uno store in memoria.
+**Per pubblicarlo** (non ancora fatto):
+
+1. Importare il repository su Vercel: il preset Vite viene riconosciuto da solo e `api/` diventa una Function.
+2. Aggiungere Upstash Redis dal Marketplace di Vercel (piano gratuito): `KV_REST_API_URL` e `KV_REST_API_TOKEN` vengono impostate in automatico.
+3. Impostare `REPORTS_SALT` con una stringa casuale lunga (`openssl rand -hex 32`) e `VITE_SHARED_REPORTS=true`.
 
 ## Qualità
 
@@ -68,7 +74,7 @@ Lighthouse su mobile (4G simulato), build di produzione: Accessibilità 100, SEO
 - Leaflet / react-leaflet con tile OpenStreetMap
 - Source Serif 4 e Source Sans 3 (self-hosted via Fontsource)
 - vite-plugin-pwa (manifest + service worker Workbox)
-- Vercel Functions + Upstash Redis per le segnalazioni condivise
+- Vercel Functions + Upstash Redis per le segnalazioni condivise (prototipo)
 - Vitest per i test
 
 ## Setup
@@ -94,8 +100,8 @@ npm run preview
 ## Struttura
 
 ```
-api/              entry point della Vercel Function
-server/           API delle segnalazioni, store Redis e in memoria (con test)
+api/              entry point della Vercel Function (prototipo, non pubblicata)
+server/           API delle segnalazioni, store Redis e in memoria (prototipo, con test)
 src/
 ├── components/   mappa, elenco, scheda sala, check-in
 ├── data/         sale studio con coordinate, orari e avvisi
