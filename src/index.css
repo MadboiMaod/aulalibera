@@ -847,6 +847,10 @@ h3 {
   background: var(--half);
 }
 
+.sync--local::before {
+  display: none;
+}
+
 .hours__note {
   margin-top: 6px;
 }

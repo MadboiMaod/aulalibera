@@ -1,6 +1,12 @@
 import type { Crowd, Report } from './crowd'
 
 const ENDPOINT = '/api/reports'
+
+/**
+ * Shared reports are a prototype, off unless the build sets VITE_SHARED_REPORTS=true.
+ * Without it every report stays on this device and the app makes no network calls for them.
+ */
+export const SHARED_REPORTS = import.meta.env.VITE_SHARED_REPORTS === 'true'
 const DEVICE_KEY = 'aulalibera:device'
 
 /**

@@ -1,19 +1,21 @@
 import { useCallback, useEffect, useState } from 'react'
-import { fetchReports, sendReport, SEND_ERROR_MESSAGE, type SendResult } from '../lib/api'
+import { fetchReports, sendReport, SEND_ERROR_MESSAGE, SHARED_REPORTS, type SendResult } from '../lib/api'
 import type { Crowd, Report } from '../lib/crowd'
 
 const POLL_MS = 60_000
 
-export type SyncStatus = 'connecting' | 'live' | 'offline'
+/** `local`: shared reports are turned off and reports stay on this device. */
+export type SyncStatus = 'local' | 'connecting' | 'live' | 'offline'
 
 /** Crowd reports shared by everyone, refreshed while the page is visible. */
-export function useSharedReports() {
+export function useSharedReports(enabled = SHARED_REPORTS) {
   const [reports, setReports] = useState<Record<string, Report>>({})
-  const [status, setStatus] = useState<SyncStatus>('connecting')
+  const [status, setStatus] = useState<SyncStatus>(enabled ? 'connecting' : 'local')
   const [syncedAt, setSyncedAt] = useState<number | null>(null)
   const [sendError, setSendError] = useState<{ roomId: string; message: string } | null>(null)
 
   useEffect(() => {
+    if (!enabled) return
     let controller: AbortController | null = null
 
     const refresh = async () => {
@@ -40,12 +42,13 @@ export function useSharedReports() {
       window.removeEventListener('online', refresh)
       controller?.abort()
     }
-  }, [])
+  }, [enabled])
 
   const clearError = useCallback(() => setSendError(null), [])
 
   const submit = useCallback(async (roomId: string, crowd: Crowd): Promise<SendResult> => {
     setSendError(null)
+    if (!enabled) return { ok: true, room: null }
     const result = await sendReport(roomId, crowd)
     if (result.ok) {
       const room = result.room
@@ -56,7 +59,7 @@ export function useSharedReports() {
       if (result.error === 'network') setStatus('offline')
     }
     return result
-  }, [])
+  }, [enabled])
 
   return { reports, status, syncedAt, sendError, submit, clearError }
 }

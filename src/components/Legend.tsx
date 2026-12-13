@@ -11,6 +11,7 @@ interface Props {
 }
 
 function syncLabel({ sync, syncedAt, now }: Props) {
+  if (sync === 'local') return 'Le segnalazioni restano su questo dispositivo'
   if (sync === 'live' && syncedAt) return `Segnalazioni condivise · aggiornate ${timeAgo(syncedAt, now)}`
   if (sync === 'offline') return 'Server non raggiungibile: vedi solo le tue segnalazioni'
   return 'Connessione in corso…'
@@ -31,9 +32,10 @@ export function Legend(props: Props) {
         {syncLabel(props)}
       </p>
       <p>
-        L'affollamento è segnalato dagli studenti, in forma anonima, e vale {REPORT_TTL_HOURS} ore: le segnalazioni
-        più recenti pesano di più. AulaLibera è un progetto indipendente, non affiliato all'Ateneo: verifica sempre
-        le fonti ufficiali.
+        {props.sync === 'local'
+          ? `L'affollamento è quello che segnali tu e vale ${REPORT_TTL_HOURS} ore. La condivisione tra studenti è in arrivo.`
+          : `L'affollamento è segnalato dagli studenti, in forma anonima, e vale ${REPORT_TTL_HOURS} ore: le segnalazioni più recenti pesano di più.`}{' '}
+        AulaLibera è un progetto indipendente, non affiliato all'Ateneo: verifica sempre le fonti ufficiali.
       </p>
     </footer>
   )
