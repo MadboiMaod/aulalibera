@@ -34,11 +34,16 @@ describe('openState', () => {
 
   it('is closed at the exact closing time', () => {
     const state = openState(room(), at('2026-12-12T19:00'))
-    expect(state).toEqual({ kind: 'closed', opensAt: '9:00', opensDay: 'lun' })
+    expect(state).toMatchObject({ kind: 'closed', opensAt: '9:00', opensDay: 'lun' })
   })
 
   it('opens later today', () => {
-    expect(openState(room(), at('2026-12-09T08:00'))).toEqual({ kind: 'closed', opensAt: '9:00', opensDay: undefined })
+    expect(openState(room(), at('2026-12-09T08:00'))).toEqual({
+      kind: 'closed',
+      opensAt: '9:00',
+      opensDay: undefined,
+      minutesUntil: 60,
+    })
   })
 
   it('opens tomorrow', () => {
@@ -47,6 +52,16 @@ describe('openState', () => {
     expect(openState(room({ hours: [{ days: [4], from: '10:00', to: '12:00' }] }), at('2026-12-09T13:00'))).toMatchObject({
       opensDay: 'domani',
     })
+  })
+
+  it('handles rooms that close with their building', () => {
+    const mensa = room({ hours: [{ days: [1, 2, 3, 4, 5], from: '15:00' }] })
+    expect(openState(mensa, at('2026-12-09T16:00'))).toEqual({ kind: 'open' })
+    expect(openLabel(openState(mensa, at('2026-12-09T16:00')))).toBe("Aperta · fino alla chiusura dell'edificio")
+    expect(openState(mensa, at('2026-12-09T10:00'))).toMatchObject({ kind: 'closed', opensAt: '15:00', minutesUntil: 300 })
+    expect(openState(mensa, at('2026-12-12T16:00'))).toMatchObject({ kind: 'closed', opensDay: 'lun' })
+    expect(opensLateToday(mensa, at('2026-12-09T16:00'))).toBe(false)
+    expect(weeklyHours(mensa)[0]).toMatchObject({ days: 'Lun–Ven', hours: 'dalle 15:00*' })
   })
 
   it('handles unavailable rooms and rooms without hours', () => {

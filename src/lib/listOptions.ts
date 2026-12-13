@@ -1,5 +1,6 @@
 export type Filter = 'all' | 'open' | 'late' | 'favorites'
-export type Sort = 'name' | 'distance' | 'crowd'
+/** `smart`: open rooms first (least crowded first), then those that reopen soonest. */
+export type Sort = 'smart' | 'name' | 'distance' | 'crowd'
 
 export interface ListOptions {
   query: string
@@ -7,4 +8,4 @@ export interface ListOptions {
   sort: Sort
 }
 
-export const DEFAULT_LIST_OPTIONS: ListOptions = { query: '', filter: 'all', sort: 'name' }
+export const DEFAULT_LIST_OPTIONS: ListOptions = { query: '', filter: 'all', sort: 'smart' }

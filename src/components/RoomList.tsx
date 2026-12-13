@@ -63,8 +63,8 @@ export function RoomList({
   const date = new Date(now)
   const set = (patch: Partial<ListOptions>) => onOptionsChange({ ...options, ...patch })
   const q = normalize(options.query.trim())
-  // distance sorting waits for a position; until then the list stays alphabetical
-  const sort: Sort = options.sort === 'distance' && !position ? 'name' : options.sort
+  // distance sorting waits for a position; until then the recommended order applies
+  const sort: Sort = options.sort === 'distance' && !position ? 'smart' : options.sort
 
   const rows = rooms
     .map((room) => ({
@@ -90,8 +90,12 @@ export function RoomList({
       if (sort === 'distance' && a.distance !== null && b.distance !== null) {
         return a.distance - b.distance
       }
-      if (sort === 'crowd') {
+      if (sort === 'crowd' || sort === 'smart') {
         const diff = OPEN_RANK[a.open.kind] - OPEN_RANK[b.open.kind] || CROWD_RANK[a.crowd] - CROWD_RANK[b.crowd]
+        if (diff) return diff
+      }
+      if (sort === 'smart' && a.open.kind === 'closed' && b.open.kind === 'closed') {
+        const diff = (a.open.minutesUntil ?? Infinity) - (b.open.minutesUntil ?? Infinity)
         if (diff) return diff
       }
       return a.room.name.localeCompare(b.room.name, 'it')
@@ -141,6 +145,7 @@ export function RoomList({
         <label className="sort">
           Ordina per
           <select value={sort} onChange={(e) => set({ sort: e.target.value as Sort })}>
+            <option value="smart">Consigliato</option>
             <option value="name">Nome</option>
             <option value="crowd">Più libere prima</option>
             <option value="distance" disabled={!position}>

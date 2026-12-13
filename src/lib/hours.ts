@@ -36,8 +36,9 @@ function slotsOn(room: Room, day: Day) {
 }
 
 export type OpenState =
-  | { kind: 'open'; closesAt: string; minutesLeft: number }
-  | { kind: 'closed'; opensAt?: string; opensDay?: string }
+  /** `closesAt` is missing when the room closes with its building, at no fixed time. */
+  | { kind: 'open'; closesAt?: string; minutesLeft?: number }
+  | { kind: 'closed'; opensAt?: string; opensDay?: string; minutesUntil?: number }
   | { kind: 'unavailable' }
   | { kind: 'unknown' }
 
@@ -48,10 +49,10 @@ export function openState(room: Room, date = new Date()): OpenState {
   const { day, minutes } = bolognaTime(date)
 
   for (const slot of slotsOn(room, day)) {
+    if (minutes < toMinutes(slot.from)) continue
+    if (!slot.to) return { kind: 'open' }
     const to = toMinutes(slot.to)
-    if (minutes >= toMinutes(slot.from) && minutes < to) {
-      return { kind: 'open', closesAt: fmt(slot.to), minutesLeft: to - minutes }
-    }
+    if (minutes < to) return { kind: 'open', closesAt: fmt(slot.to), minutesLeft: to - minutes }
   }
 
   // next opening: later today, then the following days
@@ -62,26 +63,28 @@ export function openState(room: Room, date = new Date()): OpenState {
       .sort((a, b) => toMinutes(a.from) - toMinutes(b.from))[0]
     if (next) {
       const opensDay = offset === 0 ? undefined : offset === 1 ? 'domani' : DAY_SHORT[d].toLowerCase()
-      return { kind: 'closed', opensAt: fmt(next.from), opensDay }
+      const minutesUntil = offset * 24 * 60 + toMinutes(next.from) - minutes
+      return { kind: 'closed', opensAt: fmt(next.from), opensDay, minutesUntil }
     }
   }
   return { kind: 'closed' }
 }
 
 export function isClosingSoon(state: OpenState): boolean {
-  return state.kind === 'open' && state.minutesLeft <= CLOSING_SOON_MIN
+  return state.kind === 'open' && state.minutesLeft !== undefined && state.minutesLeft <= CLOSING_SOON_MIN
 }
 
 /** Whether the room is open until 21:00 or later today. */
 export function opensLateToday(room: Room, date = new Date()): boolean {
   if (room.unavailable) return false
   const { day } = bolognaTime(date)
-  return slotsOn(room, day).some((s) => toMinutes(s.to) >= LATE_FROM)
+  return slotsOn(room, day).some((s) => s.to !== undefined && toMinutes(s.to) >= LATE_FROM)
 }
 
 export function openLabel(state: OpenState): string {
   switch (state.kind) {
     case 'open':
+      if (!state.closesAt) return "Aperta · fino alla chiusura dell'edificio"
       return isClosingSoon(state)
         ? `Aperta · chiude tra ${state.minutesLeft} min`
         : `Aperta · chiude alle ${state.closesAt}`
@@ -100,7 +103,7 @@ export function weeklyHours(room: Room): { days: string; hours: string; includes
   const perDay = WEEK.map((d) => ({
     day: d,
     hours: slotsOn(room, d)
-      .map((s) => `${fmt(s.from)}–${fmt(s.to)}`)
+      .map((s) => (s.to ? `${fmt(s.from)}–${fmt(s.to)}` : `dalle ${fmt(s.from)}*`))
       .join(', '),
   }))
 

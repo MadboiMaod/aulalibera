@@ -9,7 +9,8 @@ export type Day = 0 | 1 | 2 | 3 | 4 | 5 | 6
 export interface Slot {
   days: Day[]
   from: string
-  to: string
+  /** Closing time; missing when the room stays open until the building closes. */
+  to?: string
 }
 
 export interface Room {
@@ -18,8 +19,6 @@ export interface Room {
   address: string
   position: [lat: number, lng: number]
   hours: Slot[]
-  /** Hours that cannot be expressed as slots. */
-  hoursNote?: string
   notice?: string
   unavailable?: boolean
   /** Real-time seat availability on Affluences. */
@@ -180,8 +179,8 @@ export const ROOMS: Room[] = [
     name: 'Mensa di Ingegneria',
     address: 'Viale Risorgimento 2',
     position: [44.48749, 11.32919],
-    hours: [],
-    hoursNote: "Lun–Ven dalle 15:00 fino alla chiusura dell'edificio",
+    // "from 15:00 until the building closes"
+    hours: [{ days: WEEKDAYS, from: '15:00' }],
   },
   {
     id: 'clinica-medica',

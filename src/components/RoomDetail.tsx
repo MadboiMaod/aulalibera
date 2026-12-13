@@ -104,25 +104,24 @@ export function RoomDetail({ room, report, now, position, favorite, onToggleFavo
 
       <div>
         <h3 className="subhead">Orari</h3>
-        {room.hoursNote ? (
-          <p className="small">{room.hoursNote}</p>
-        ) : (
-          <table className="hours">
-            <tbody>
-              {weeklyHours(room).map((row) => {
-                const isToday = row.includes.includes(today)
-                return (
-                  <tr key={row.days} className={isToday ? 'hours__today' : undefined}>
-                    <th scope="row">
-                      {row.days}
-                      {isToday && <span className="visually-hidden"> (oggi)</span>}
-                    </th>
-                    <td>{row.hours}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+        <table className="hours">
+          <tbody>
+            {weeklyHours(room).map((row) => {
+              const isToday = row.includes.includes(today)
+              return (
+                <tr key={row.days} className={isToday ? 'hours__today' : undefined}>
+                  <th scope="row">
+                    {row.days}
+                    {isToday && <span className="visually-hidden"> (oggi)</span>}
+                  </th>
+                  <td>{row.hours}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+        {room.hours.some((h) => !h.to) && (
+          <p className="muted small hours__note">* fino alla chiusura dell'edificio</p>
         )}
       </div>
 
